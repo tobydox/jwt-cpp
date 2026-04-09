@@ -122,6 +122,67 @@ To learn how to writes a trait's implementation, checkout the [these instruction
 
 With regard to the base64 specifications for JWTs, this library includes `base.h` encompassing all necessary variants. While the library itself offers a proficient base64 implementation, it's worth noting that base64 implementations are widely available, exhibiting diverse performance levels. If you prefer to use your own base64 implementation, you have the option to define `JWT_DISABLE_BASE64` to exclude the jwt-cpp implementation.
 
+## Qt 6 / QML Bindings
+
+jwt-cpp ships optional Qt 6 / QML bindings in `bindings/qt/` that let you verify JWTs directly from QML.
+
+### Building
+
+Pass `-DJWT_CPP_ENABLE_QT_QML=ON` when configuring the project (Qt 6.5 or later required):
+
+```bash
+cmake -S . -B build \
+      -DJWT_CPP_ENABLE_QT_QML=ON \
+      -DCMAKE_PREFIX_PATH=/path/to/Qt/6.5/gcc_64
+cmake --build build
+```
+
+The bindings can also be built standalone from the `bindings/qt/` directory:
+
+```bash
+cmake -S bindings/qt -B build-qt \
+      -DCMAKE_PREFIX_PATH=/path/to/Qt/6.5/gcc_64 \
+      -Djwt-cpp_DIR=/path/to/jwt-cpp/install/cmake
+cmake --build build-qt
+```
+
+### Usage from QML
+
+```qml
+import Jwt 1.0
+
+// verify(token, publicKeyPem, options) – options is optional
+var result = JwtVerifier.verify(jwtString, publicKeyPem)
+
+if (result.ok) {
+    console.log("issuer:",    result.issuer)
+    console.log("subject:",   result.subject)
+    console.log("expiresAt:", result.expiresAt)
+    console.log("claims:",    JSON.stringify(result.claims))
+} else {
+    console.log("verification failed:", result.error)
+}
+```
+
+The optional third argument accepts a map of extra constraints:
+
+| Key         | Type   | Description                                               |
+|-------------|--------|-----------------------------------------------------------|
+| `issuer`    | string | Expected `iss` claim value                                |
+| `subject`   | string | Expected `sub` claim value                                |
+| `audience`  | string | Value that must appear in the `aud` claim                 |
+| `algorithm` | string | Override algorithm (RS256, ES256, HS256, …); auto-detected if omitted |
+| `secret`    | string | HMAC shared secret (required for HS256 / HS384 / HS512)  |
+
+Supported algorithms: RS256/384/512, PS256/384/512, ES256/384/512, HS256/384/512.
+
+### Running the tests
+
+```bash
+cmake --build build-qt
+cd build-qt && ctest --output-on-failure
+```
+
 ## Contributing
 
 If you have suggestions for improvement or if you've identified a bug, please don't hesitate to [open an issue](https://github.com/Thalhammer/jwt-cpp/issues/new) or contribute by creating a pull request. When reporting a bug, provide comprehensive details about your environment, including compiler version and other relevant information, to facilitate issue reproduction. Additionally, if you're introducing a new feature, ensure that you include corresponding test cases to validate its functionality.
