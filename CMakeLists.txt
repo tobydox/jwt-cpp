@@ -175,3 +175,8 @@ endif()
 if(JWT_BUILD_DOCS)
   add_subdirectory(docs)
 endif()
+
+option(JWT_CPP_ENABLE_QT_QML "Build Qt6/QML bindings for jwt-cpp (requires Qt 6.5+)" OFF)
+if(JWT_CPP_ENABLE_QT_QML)
+  add_subdirectory(bindings/qt)
+endif()

@@ -1,25 +1,11 @@
-cmake_minimum_required(VERSION 3.16)
-project(jwt-qt-tests LANGUAGES CXX)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_AUTOMOC ON)
+qt_add_executable(tst_jwtverifier tst_jwtverifier.cpp)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Test)
-find_package(jwt-cpp REQUIRED)
-
-add_library(JwtVerifierLib STATIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/../JwtVerifier.cpp
-)
-target_include_directories(JwtVerifierLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(JwtVerifierLib PUBLIC jwt-cpp::jwt-cpp Qt6::Core)
-
-qt_add_executable(tst_jwtverifier
-    tst_jwtverifier.cpp
-)
+# JwtVerifier is the backing library created by qt_add_qml_module() in the
+# parent CMakeLists.  It already carries jwt-cpp and Qt6::Core transitively.
 target_link_libraries(tst_jwtverifier PRIVATE
-    JwtVerifierLib
-    Qt6::Core
+    JwtVerifier
     Qt6::Test
 )
 
